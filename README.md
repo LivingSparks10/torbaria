@@ -4,6 +4,12 @@ An isometric pixel-art action RPG that runs in the browser, made for phones firs
 
 **[Play the demo](https://livingsparks10.github.io/torbaria/play/)** in your browser (one player, saved on your device) or see the [presentation](https://livingsparks10.github.io/torbaria/).
 
+![The Gravedigger and the enemies they raised fighting in Ember Quarry](docs/media/fight.webp)
+
+| The Pale Listener, one of five bosses | One village, five looks |
+|---|---|
+| ![A Barbarian fighting the Pale Listener](docs/media/boss.webp) | ![The same village square in five different looks](docs/media/looks.webp) |
+
 Built with [Three.js](https://threejs.org). The whole game is bundled into one HTML file; the multiplayer server uses [Colyseus](https://colyseus.io). Game text is in English, code comments and docs are in Italian.
 
 ## Run it
