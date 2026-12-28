@@ -465,7 +465,7 @@ function doorway() {
 }
 let asked = 0   // vale solo l'ultima richiesta: le altre, arrivate tardi, si fermano
 async function setLook(i, quiet) {
-  const L = LOOKS[i], q = ++asked; if (L.pal && !models) { quiet || say('Loading…', true); try { models = await (loading ||= loadModels('/modelli.bin')) } catch { loading = null; if (q === asked) say('Dark looks need a connection', true); return false } if (q !== asked) return false }
+  const L = LOOKS[i], q = ++asked; if (L.pal && !models) { quiet || say('Loading…', true); try { models = await (loading ||= loadModels('./modelli.bin')) } catch { loading = null; if (q === asked) say('Dark looks need a connection', true); return false } if (q !== asked) return false }
   look = i; ui.look = L; U.uDark.value = pU.uDark.value = L.pal ? 1 : 0; const a = pU
   a.uPaper.value.set(...L.paper); a.uInk.value.set(...L.ink); a.uRed.value.set(...L.red); a.uBlu.value.set(...L.blu); a.uInv.value = L.inv || 0
   if (L.pal) {
@@ -1139,7 +1139,7 @@ function openLooks(on) { if (on === !$('looks').hidden) return; if (on) { lookFr
 // Ricarica totale: via cache e service worker, poi la pagina si riscarica da capo. Zaino e scelte restano salvati
 async function reloadAll() {
   save(); let up = false; try { up = (await fetch(location.pathname + '?p=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout(6000) })).ok } catch { } if (!up) return say('Reload needs a connection', true)   // senza server si resta in partita
-  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) await r.unregister() } catch { } try { await fetch('/modelli.bin', { cache: 'reload' }) } catch { } location.replace(location.pathname + '?r=' + Date.now())
+  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); for (const r of await navigator.serviceWorker?.getRegistrations?.() || []) await r.unregister() } catch { } try { await fetch('./modelli.bin', { cache: 'reload' }) } catch { } location.replace(location.pathname + '?r=' + Date.now())
 }
 
 // ================= Zaino
@@ -1246,7 +1246,8 @@ let stats = {}
 window.__demo = { web: { WEBS, SKILLS, open: openWeb, mend: mendWeb, rearm, Q, A }, gems: { GEMS, gain: gainGem, count: gemCount, spend: spendGems, layGem, gem }, snaps, hurtMe: damage, cards: { ...deckOf, openGrimoire, openDuel, openTrade, duelNow, duel, close: closeCards, idle: cardsIdle, mugshot }, coop, get tend() { return tend }, get deals() { return deals }, get ask() { return ask }, bus: ext, scr, save, visit, party: () => party, voci: () => voci, cloud: () => cloud, pace, ease: () => ease, sound: () => ({ ac, out, tune }), gain, opts, pause, run: () => run, portals, goZone, zone: () => zone, D2, setLook, openLooks, LOOKS, look: () => [look, style], openSettings: openLooks, tune: (k, v) => { opts[k] = v; tweak(k); panelUI() }, day: () => daytime, setDay: t => { (ext.ora ||= {}).t = t }, isNight, ready: () => ready, view: () => { const s = screenSize(); return { w: (cam.right - cam.left) * s.w / (W * K), h: (cam.top - cam.bottom) * s.h / (H * K), K, T, TS } }, setStyle, setClass, CLS, setHorde: n => { horde = n; if (foes.length > n) foes.length = n; refill() }, stats: () => stats, foes: () => foes, pals: () => pals, drops: () => drops, bolts: () => bolts, shots: () => shots, boss, marks: () => F.marks, crown, mark, gear: () => mine(), lay, roll, hero, state: () => ({ ...G, mode, foes: foes.length, kills }), spawn, draw, step: (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) { time += dt; update(dt) } draw() }, input, skill, openBag, bagUI, calc, set: o => Object.assign(G, o), fields: () => F.fields, woe: F.woe, foeSkills: F, cast: (e, id) => F.cast(e, id), rouse, slay: (e, d = 1e9) => hitFoe(e, d, 0, 0), hear, zoo, MONSTERS, KIND, wd, folk: () => folk, openTown, act, balm, balms: () => balms, drip, quest, services, INFO, aim: () => [aimed, aimAt()], placeName, ext, stow, mine: () => mine(), where: () => ({ zone, town: !!run.town, land: land(), seed: run.s, df: run.df, open: run.open }), setWorld, wild: wild_, get chart() { return chart }, pin: p => p === undefined ? pin : pin = p, put(x, z) { land_(x, z); camP.x = x; camP.z = z; wd.nav().flow(x, z); wd.roll(x, z, true) }, die, rise, fall, setNight: v => { night = !!v }, night: () => night, setLand: (n, keep) => { run.land = n; run.town = false; if (keep) return; foes = []; shots = []; F.clear(); if (!keep) goZone(zone, 'keep') }, land, gold: { gold, earn, pay }, bag: { settle, stow, take, wear, tidy, plan, best: () => { wearBest(mine(), it => usable(it, C.weapons)); calc() } }, tick: dt => { time += dt; update(dt) } }
 // Porta la partita in un punto preciso del mondo: chi gioca insieme manda where() e gli altri lo ripetono
 function setWorld({ zone: z = 0, town = false, land: l = 0, seed: s = 1, df = 0, open = false }) { Object.assign(run, { town, land: l, s, df, n: open ? GOAL[0] : 0, open, gate: open, at: null }); placed = ''; goZone(z, 'keep') }
-let ready = false, cloud = null; cloud = startCloud({ key: SAVE, el, mode: () => mode, max: { lv: LVMAX } })   // salvataggio sul server, per nome
+let ready = false, cloud = null; if (!SOLO) cloud = startCloud({ key: SAVE, el, mode: () => mode, max: { lv: LVMAX } })   // salvataggio sul server, per nome. SOLO: la demo senza server, vedi build.mjs
+else { const p = el('p', '', 'Demo for one player. Your game is saved on this device.'); p.id = 'solo'; document.querySelector('#menu .row').before(p) }
 // Giocare insieme: pannello delle stanze e voci
 const nick = () => { try { return pulisciNome(localStorage.getItem('torbaria-nick')) } catch { return '' } }
 // Carta (chart.js). Dove si è e dove sono gli altri, anche da un dungeon o da un'altra terra: lì vale il suo ingresso in superficie
@@ -1266,4 +1267,4 @@ const party = roomPanel({
   cloudName: () => cloud?.stato().nome, nick, setNick: n => { try { localStorage.setItem('torbaria-nick', n) } catch { } }
 })
 suitUp(); setClass(ci); const want = saved[0]; await setLook(0); saved[0] = want; setStyle(saved[1]); goZone(run.z, 'keep'); requestAnimationFrame(frame); if (want) await setLook(want, true); ready = true; wd.warm().catch(() => { }); party.arrive().catch(() => { })   // se la rete manca la scelta resta salvata
-if (!models) (loading ||= loadModels('/modelli.bin')).then(m => { models = m }, () => { loading = null })   // in sottofondo: così il primo cambio è immediato
+if (!models) (loading ||= loadModels('./modelli.bin')).then(m => { models = m }, () => { loading = null })   // in sottofondo: così il primo cambio è immediato

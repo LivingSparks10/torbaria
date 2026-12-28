@@ -2,6 +2,8 @@
 
 An isometric pixel-art action RPG that runs in the browser, made for phones first. Five classes, an open world with a village, dungeons and bosses, a skill web, monster cards with their own card game, and rooms to play together.
 
+**[Play the demo](https://livingsparks10.github.io/torbaria/play/)** in your browser (one player, saved on your device) or see the [presentation](https://livingsparks10.github.io/torbaria/).
+
 Built with [Three.js](https://threejs.org). The whole game is bundled into one HTML file; the multiplayer server uses [Colyseus](https://colyseus.io). Game text is in English, code comments and docs are in Italian.
 
 ## Run it
@@ -16,6 +18,8 @@ npm run serve
 ```
 
 Then open http://127.0.0.1:8420.
+
+`npm run demo` builds the one-player version, plain files with no server, into `demo/solo/`.
 
 ## Controls
 
@@ -47,7 +51,7 @@ Before you put it online:
 - `demo/src/`: the game
 - `demo/server/`: saves and rooms
 - `modelli/`: Blender scripts that generate `demo/public/modelli.bin`
-- `docs/`: notes on skills, levelling, difficulty and trading, and `index.html`, a page that presents the game (download it and open it in a browser)
+- `docs/`: notes on skills, levelling, difficulty and trading, and `index.html`, the presentation page
 
 ## License
 

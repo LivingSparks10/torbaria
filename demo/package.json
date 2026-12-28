@@ -6,6 +6,7 @@
   "scripts": {
     "build": "node build.mjs",
     "serve": "node serve.mjs",
+    "demo": "node build.mjs --demo",
     "crescita": "node crescita.mjs",
     "durezza": "node prova-durezza.mjs",
     "prova": "node build.mjs && node prova-regole.mjs && node prova-patti.mjs && node prova.js",

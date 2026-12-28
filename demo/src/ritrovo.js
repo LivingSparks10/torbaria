@@ -70,16 +70,17 @@ export function roomPanel(W) {
   hear('party', () => { if (!box.hidden) draw(true); badge() }); hear('mode', ({ mode }) => { if (mode === 'play' && !box.hidden) { box.hidden = true; clearInterval(timer) } badge() })
 
   // Nel menu, nella pausa e, solo in compagnia, un tasto in alto col numero di giocatori
-  const m = bt('Rooms', () => { fresh = true; show(true) }); m.id = 'together'; $('lookm').before(m); const p = bt('Rooms', () => show(true)); $('plook').after(p)
+  const m = bt('Rooms', () => { fresh = true; show(true) }); m.id = 'together'; $('lookm').before(m); const p = bt('Rooms', () => show(true)); $('plook').after(p); if (SOLO) m.hidden = p.hidden = true
   const f = el('button'); f.id = 'friends'; f.hidden = true; f.setAttribute('aria-label', 'Your room'); const num = el('span', '', '1'); f.append(num); skin(f, {}); onTap(f, () => show(true)); $('top').prepend(f)
   function badge() { const on = coop.on(); if (f.hidden !== on) { const n = String(coop.all().length + 1); if (num.textContent !== n) { num.textContent = n; paint(f) } return } f.hidden = !on; document.body.classList.toggle('coop', on); p.lastChild.textContent = on ? 'Your room' : 'Rooms'; num.textContent = coop.all().length + 1; dress(); paint(p) }
   function dress() { f.querySelector('.pix')?.remove(); f.querySelector('.sk')?.after(iconEl(PEOPLE, 24, true)); paint(f) }
   return {
     show, dress, badge, open: () => !box.hidden,
     // Il tasto Play: se c'è una stanza con un posto libero si sceglie, altrimenti si gioca subito
-    async enter(keep) { fresh = keep; if (coop.code()) return W.start(null, keep); rooms = await look(); if (W.mode() !== 'menu') return; if (rooms?.some(o => o.n < 4)) { link = ''; show(true) } else if (rooms) own(); else W.start(null, keep) },
+    async enter(keep) { fresh = keep; if (SOLO || coop.code()) return W.start(null, keep); rooms = await look(); if (W.mode() !== 'menu') return; if (rooms?.some(o => o.n < 4)) { link = ''; show(true) } else if (rooms) own(); else W.start(null, keep) },
     // All'avvio: dopo una ricarica si torna da soli al proprio posto; da un link, o tardi, si apre l'ingresso col codice già scritto
     async arrive() {
+      if (SOLO) return
       const q = pulisciCodice(new URLSearchParams(location.search).get('room')); if (q) history.replaceState(null, '', location.pathname); const u = pulisciCodice(coop.before())
       if (u && (!q || q === u)) { const r = await coop.resume(); if (r) { from = 'menu'; W.start(r.dove); return } } if (q || u) { link = q || u; if (W.mode() === 'menu') show(true) }
     }
