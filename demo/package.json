@@ -1,0 +1,25 @@
+{
+  "name": "torbaria-demo",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "serve": "node serve.mjs",
+    "crescita": "node crescita.mjs",
+    "durezza": "node prova-durezza.mjs",
+    "prova": "node build.mjs && node prova-regole.mjs && node prova-patti.mjs && node prova.js",
+    "prova:server": "node build.mjs && node server/prova-server.js",
+    "prova:insieme": "node build.mjs && node prova-insieme.mjs",
+    "online": "node online.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "*",
+    "three": "0.188.0"
+  },
+  "dependencies": {
+    "@colyseus/core": "^0.17.56",
+    "@colyseus/sdk": "^0.17.43",
+    "@colyseus/ws-transport": "^0.17.13"
+  }
+}

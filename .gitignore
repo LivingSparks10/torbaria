@@ -1,0 +1,6 @@
+node_modules/
+__pycache__/
+demo/torbaria.html
+demo/colyseus.js
+demo/salvataggi/
+demo/locale.json
